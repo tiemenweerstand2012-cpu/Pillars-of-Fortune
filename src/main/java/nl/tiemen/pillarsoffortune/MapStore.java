@@ -37,6 +37,7 @@ final class MapStore {
         Properties properties = load();
         properties.setProperty(name + ".center", encode(origin));
         properties.setProperty(name + ".size", Integer.toString(size));
+        properties.setProperty("lastMap", name);
         save(properties);
     }
 
@@ -58,6 +59,10 @@ final class MapStore {
     static BlockPos center(MinecraftServer server, String name) {
         String value = load().getProperty(name + ".center");
         return decode(value);
+    }
+
+    static String latestName(MinecraftServer server) {
+        return load().getProperty("lastMap");
     }
 
     static int size(MinecraftServer server, String name) {
