@@ -27,7 +27,7 @@ public final class PillarsOfFortune implements ModInitializer {
     @Override public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(CommandManager.literal("play")
-                .requires(s -> s.getPermissionLevel() >= 2)
+                
                 .executes(ctx -> start(ctx.getSource())));
             dispatcher.register(CommandManager.literal("points").executes(ctx -> {
                 var p = ctx.getSource().getPlayerOrThrow();
@@ -37,7 +37,7 @@ public final class PillarsOfFortune implements ModInitializer {
                 return 1;
             }));
             dispatcher.register(CommandManager.literal("settings")
-                .requires(s -> s.getPermissionLevel() >= 2)
+                
                 .then(CommandManager.literal("interval").then(CommandManager.argument("seconden", IntegerArgumentType.integer(5, 600))
                     .executes(ctx -> {
                         intervalSeconds = IntegerArgumentType.getInteger(ctx, "seconden");
@@ -46,7 +46,7 @@ public final class PillarsOfFortune implements ModInitializer {
                         return 1;
                     }))));
             dispatcher.register(CommandManager.literal("create")
-                .requires(s -> s.getPermissionLevel() >= 2)
+                
                 .then(CommandManager.literal("add").then(CommandManager.argument("naam", com.mojang.brigadier.arguments.StringArgumentType.word())
                     .executes(ctx -> {
                         String name = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "naam");
@@ -72,7 +72,7 @@ public final class PillarsOfFortune implements ModInitializer {
                         ctx.getSource().sendFeedback(() -> Text.literal(removed ? "Map verwijderd." : "Map niet gevonden."), false);
                         return 1;
                     }))));
-            dispatcher.register(CommandManager.literal("stopgame").requires(s -> s.getPermissionLevel() >= 2).executes(ctx -> {
+            dispatcher.register(CommandManager.literal("stopgame").executes(ctx -> {
                 running = false; alive.clear();
                 ctx.getSource().getServer().getPlayerManager().broadcast(Text.literal("Pillars of Fortune is gestopt."), false);
                 return 1;
