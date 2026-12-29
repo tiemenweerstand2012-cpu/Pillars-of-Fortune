@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "pillars_of_fortune",
+  "version": "${version}",
+  "name": "Pillars of Fortune",
+  "description": "A multiplayer last-player-standing minigame with saved arenas and random maps.",
+  "authors": ["Tiemen"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["nl.tiemen.pillarsoffortune.PillarsOfFortune"],
+    "client": ["nl.tiemen.pillarsoffortune.PillarsOfFortuneClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
