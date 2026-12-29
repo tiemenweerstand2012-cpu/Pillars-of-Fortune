@@ -36,6 +36,12 @@ public final class PillarsOfFortune implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(CommandManager.literal("play").executes(ctx -> start(ctx.getSource())));
             dispatcher.register(CommandManager.literal("test").executes(ctx -> testMap(ctx.getSource())));
+            dispatcher.register(CommandManager.literal("spawnblock").executes(ctx -> {
+                var player = ctx.getSource().getPlayerOrThrow();
+                player.giveItemStack(new net.minecraft.item.ItemStack(ModBlocks.SPAWN_BLOCK.asItem(), 1));
+                ctx.getSource().sendFeedback(() -> Text.literal("Je hebt een Spawn Block gekregen."), false);
+                return 1;
+            }));
 
             dispatcher.register(CommandManager.literal("points").executes(ctx -> {
                 var player = ctx.getSource().getPlayerOrThrow();
