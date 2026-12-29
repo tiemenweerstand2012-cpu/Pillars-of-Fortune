@@ -3,42 +3,90 @@ package nl.tiemen.pillarsoffortune;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
+
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 
 final class MapStore {
-    private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("pillars-of-fortune-maps.properties"); }
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("pillars-of-fortune-maps.properties");
+    }
+
     private static Properties load() {
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(file())) { p.load(in); } catch (IOException ignored) {}
-        return p;
+        Properties properties = new Properties();
+        try (InputStream in = Files.newInputStream(file())) {
+            properties.load(in);
+        } catch (IOException ignored) {
+        }
+        return properties;
     }
-    private static void save(Properties p) {
-        try { Files.createDirectories(file().getParent()); try (OutputStream out = Files.newOutputStream(file())) { p.store(out, "Pillars of Fortune maps"); } }
-        catch (IOException e) { throw new RuntimeException("Could not save maps", e); }
+
+    private static void save(Properties properties) {
+        try {
+            Files.createDirectories(file().getParent());
+            try (OutputStream out = Files.newOutputStream(file())) {
+                properties.store(out, "Pillars of Fortune maps");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Could not save maps", e);
+        }
     }
+
+    static void add(MinecraftServer server, String name, BlockPos origin, int size) {
+        Properties properties = load();
+        properties.setProperty(name + ".center", encode(origin));
+        properties.setProperty(name + ".size", Integer.toString(size));
+        save(properties);
+    }
+
     static void add(MinecraftServer server, String name, BlockPos pos) {
-        Properties p = load(); p.setProperty(name + ".center", encode(pos)); save(p);
+        add(server, name, pos, 10);
     }
-    static void setSpawn(MinecraftServer server, String name, BlockPos pos) {
-        Properties p = load();
-        if (!p.containsKey(name + ".center")) p.setProperty(name + ".center", encode(pos));
-        p.setProperty(name + ".spawn", encode(pos)); save(p);
-    }
+
     static List<String> names(MinecraftServer server) {
-        Properties p = load(); Set<String> result = new TreeSet<>();
-        for (String k : p.stringPropertyNames()) if (k.endsWith(".center")) result.add(k.substring(0, k.length() - 7));
+        Properties properties = load();
+        Set<String> result = new TreeSet<>();
+        for (String key : properties.stringPropertyNames()) {
+            if (key.endsWith(".center")) {
+                result.add(key.substring(0, key.length() - 7));
+            }
+        }
         return new ArrayList<>(result);
     }
-    static BlockPos spawn(MinecraftServer server, String name) {
-        String s = load().getProperty(name + ".spawn");
-        if (s == null) return null;
-        try { String[] a = s.split(","); return new BlockPos(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
-        catch (RuntimeException e) { return null; }
+
+    static BlockPos center(MinecraftServer server, String name) {
+        String value = load().getProperty(name + ".center");
+        return decode(value);
     }
+
+    static int size(MinecraftServer server, String name) {
+        try {
+            return Integer.parseInt(load().getProperty(name + ".size", "10"));
+        } catch (NumberFormatException ignored) {
+            return 10;
+        }
+    }
+
     static boolean remove(MinecraftServer server, String name) {
-        Properties p = load(); boolean found = p.remove(name + ".center") != null; p.remove(name + ".spawn"); save(p); return found;
+        Properties properties = load();
+        boolean found = properties.remove(name + ".center") != null;
+        properties.remove(name + ".size");
+        save(properties);
+        return found;
     }
-    private static String encode(BlockPos p) { return p.getX() + "," + p.getY() + "," + p.getZ(); }
+
+    private static BlockPos decode(String value) {
+        if (value == null) return null;
+        try {
+            String[] parts = value.split(",");
+            return new BlockPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private static String encode(BlockPos pos) {
+        return pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    }
 }
