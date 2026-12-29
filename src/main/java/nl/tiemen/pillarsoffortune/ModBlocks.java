@@ -23,7 +23,7 @@ public final class ModBlocks {
         Registry.register(Registries.BLOCK, blockKey, block);
 
         RegistryKey<net.minecraft.item.Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
-        Item item = new BlockItem(block, new Item.Settings().registryKey(itemKey).useBlockDescriptionPrefix());
+        Item item = new BlockItem(block, new Item.Settings().registryKey(itemKey));
         Registry.register(Registries.ITEM, itemKey, item);
         return block;
     }
