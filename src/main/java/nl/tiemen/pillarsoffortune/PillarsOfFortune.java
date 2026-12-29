@@ -17,20 +17,17 @@ import net.minecraft.world.GameMode;
 import java.util.*;
 
 public final class PillarsOfFortune implements ModInitializer {
-    private static final String MOD = "pillars_of_fortune";
     private static final String OBJECTIVE = "pof_points";
     private static final Random RANDOM = new Random();
-    private static final Map<UUID, Integer> spawnCountdown = new HashMap<>();
     private static final Set<UUID> alive = new HashSet<>();
     private static int intervalSeconds = 30;
     private static int ticksUntilDrop = 600;
     private static boolean running = false;
-    private static boolean randomMaps = true;
 
     @Override public void onInitialize() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(CommandManager.literal("play")
-                .requires(s -> s.hasPermissionLevel(2))
+                .requires(s -> s.getPermissionLevel() >= 2)
                 .executes(ctx -> start(ctx.getSource())));
             dispatcher.register(CommandManager.literal("points").executes(ctx -> {
                 var p = ctx.getSource().getPlayerOrThrow();
@@ -40,22 +37,16 @@ public final class PillarsOfFortune implements ModInitializer {
                 return 1;
             }));
             dispatcher.register(CommandManager.literal("settings")
-                .requires(s -> s.hasPermissionLevel(2))
+                .requires(s -> s.getPermissionLevel() >= 2)
                 .then(CommandManager.literal("interval").then(CommandManager.argument("seconden", IntegerArgumentType.integer(5, 600))
                     .executes(ctx -> {
                         intervalSeconds = IntegerArgumentType.getInteger(ctx, "seconden");
                         ticksUntilDrop = intervalSeconds * 20;
                         ctx.getSource().sendFeedback(() -> Text.literal("Item-interval ingesteld op " + intervalSeconds + " seconden."), true);
                         return 1;
-                    })))
-                .then(CommandManager.literal("randommaps").then(CommandManager.argument("aan", com.mojang.brigadier.arguments.BoolArgumentType.bool())
-                    .executes(ctx -> {
-                        randomMaps = com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "aan");
-                        ctx.getSource().sendFeedback(() -> Text.literal("Map-randomizer: " + (randomMaps ? "aan" : "uit")), true);
-                        return 1;
                     }))));
             dispatcher.register(CommandManager.literal("create")
-                .requires(s -> s.hasPermissionLevel(2))
+                .requires(s -> s.getPermissionLevel() >= 2)
                 .then(CommandManager.literal("add").then(CommandManager.argument("naam", com.mojang.brigadier.arguments.StringArgumentType.word())
                     .executes(ctx -> {
                         String name = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "naam");
@@ -81,7 +72,7 @@ public final class PillarsOfFortune implements ModInitializer {
                         ctx.getSource().sendFeedback(() -> Text.literal(removed ? "Map verwijderd." : "Map niet gevonden."), false);
                         return 1;
                     }))));
-            dispatcher.register(CommandManager.literal("stopgame").requires(s -> s.hasPermissionLevel(2)).executes(ctx -> {
+            dispatcher.register(CommandManager.literal("stopgame").requires(s -> s.getPermissionLevel() >= 2).executes(ctx -> {
                 running = false; alive.clear();
                 ctx.getSource().getServer().getPlayerManager().broadcast(Text.literal("Pillars of Fortune is gestopt."), false);
                 return 1;
@@ -155,8 +146,8 @@ public final class PillarsOfFortune implements ModInitializer {
         }
         if (--ticksUntilDrop <= 0) {
             ticksUntilDrop = intervalSeconds * 20;
-            var pool = List.of("minecraft:bread", "minecraft:oak_planks", "minecraft:water_bucket", "minecraft:ender_pearl", "minecraft:bow", "minecraft:arrow", "minecraft:golden_apple", "minecraft:shield", "minecraft:ladder", "minecraft: cobweb");
-            String id = pool.get(RANDOM.nextInt(pool.size())).replace("minecraft: ", "minecraft:");
+            var pool = List.of("minecraft:bread", "minecraft:oak_planks", "minecraft:water_bucket", "minecraft:ender_pearl", "minecraft:bow", "minecraft:arrow", "minecraft:golden_apple", "minecraft:shield", "minecraft:ladder", "minecraft:cobweb");
+            String id = pool.get(RANDOM.nextInt(pool.size()));
             var item = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of(id));
             for (var p : server.getPlayerManager().getPlayerList()) if (alive.contains(p.getUuid())) p.giveItemStack(new net.minecraft.item.ItemStack(item));
             server.getPlayerManager().broadcast(Text.literal("Iedere speler heeft een willekeurig item gekregen!"), false);
